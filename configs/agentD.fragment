@@ -1,0 +1,6 @@
+# agentD: systematic ablation of merged1 — every remaining stickable =y option is
+# required by the test or is a choice whose alternatives are bigger. Only gain found:
+# skip PCIe MPS/MRRS tuning (pci_configure_mps code dropped; ~36 B xz, no bzImage step).
+# CONFIG_PCIE_BUS_DEFAULT is not set
+CONFIG_PCIE_BUS_TUNE_OFF=y
+# Non-kconfig: building with env KCFLAGS=-Oz saves a further 4096 B of bzImage (see report).
