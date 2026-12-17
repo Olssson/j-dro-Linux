@@ -1,0 +1,10 @@
+#!/bin/sh
+# xz wrapper for kernel build: replace --lzma2=... with tuned params (x86 code: lc=4,pb=0)
+args=""
+for a in "$@"; do
+  case "$a" in
+    --lzma2=*) a="--lzma2=preset=9e,dict=32MiB,lc=4,lp=0,pb=0,mf=bt2" ;;
+  esac
+  args="$args $a"
+done
+exec xz $args

@@ -1,0 +1,22 @@
+# agentC: toolchain/compression/codegen knobs. All of these already hold in
+# base+trim1+agentA+agentB (tinyconfig defaults); listed explicitly as guards.
+# Real gains from agentC come from build-tool choices, NOT .config:
+#   make XZ=/home/user/j-dro-Linux/scripts/xzopt  (tuned xz: --x86 + lzma2 lc=4,pb=0,mf=bt2) -> -4096 B
+#   KCFLAGS="$(cat scripts/kcflags.txt)" (gcc-13 -Oz + disabled size-hostile passes) -> further -49152 B
+#   Run: KCFLAGS="$(cat scripts/kcflags.txt)" MKEXTRA=XZ=$PWD/scripts/xzopt scripts/bt2.sh DIR <fragments>
+# Measured worse: clang (+148K), clang LTO_FULL (+205K), KERNEL_LZMA (+57..73K), gcc-11/12/14 (+4..20K).
+CONFIG_KERNEL_XZ=y
+CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+# CONFIG_CPU_MITIGATIONS is not set
+# CONFIG_STACKPROTECTOR is not set
+# CONFIG_JUMP_LABEL is not set
+# CONFIG_RELOCATABLE is not set
+# CONFIG_KALLSYMS is not set
+# CONFIG_BUG is not set
+# CONFIG_ZERO_CALL_USED_REGS is not set
+# CONFIG_FORTIFY_SOURCE is not set
+# CONFIG_HARDENED_USERCOPY is not set
+# CONFIG_INIT_ON_ALLOC_DEFAULT_ON is not set
+# CONFIG_X86_KERNEL_IBT is not set
+CONFIG_UNWINDER_GUESS=y
+CONFIG_DEBUG_INFO_NONE=y
