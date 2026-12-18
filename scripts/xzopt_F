@@ -1,0 +1,12 @@
+#!/bin/sh
+# XZ replacement for the kernel build (agent F): encodes with 7-Zip's LZMA2 encoder
+# (better parser than xz-utils) into a standard .xz stream: BCJ x86 + LZMA2, CRC32 check.
+# Params tuned on the payload: lc=4 lp=0 pb=1 mf=bt2 fb=273 mc=1000.
+# `--robot --version` (used by xz_wrap.sh) is forwarded to the real xz.
+case "$*" in *--robot*) exec xz "$@";; esac
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+cat > "$T/in" || exit 1
+7z a -txz -mf=BCJ -m0=LZMA2:d=32m:fb=273:lc=4:lp=0:pb=1:mf=bt2:mc=1000 -mmt=1 "$T/o.xz" "$T/in" >/dev/null || exit 1
+xz -t "$T/o.xz" || exit 1
+cat "$T/o.xz"

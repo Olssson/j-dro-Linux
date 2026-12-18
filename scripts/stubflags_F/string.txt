@@ -1,0 +1,1 @@
+-Oz -fno-inline-small-functions -fno-guess-branch-probability -fno-tree-vrp -fno-expensive-optimizations -fno-tree-loop-optimize -fno-caller-saves -fno-tree-loop-im -fno-tree-tail-merge -fno-ipa-vrp -fno-schedule-insns2 -fno-shrink-wrap -fno-strict-overflow -fno-tree-ch -fno-move-loop-invariants -fno-tree-forwprop -fno-forward-propagate -fira-region=all
