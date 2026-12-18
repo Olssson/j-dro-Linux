@@ -1,0 +1,1 @@
+-Oz -fno-caller-saves -fno-shrink-wrap -fno-if-conversion -fno-tree-tail-merge -fno-tree-dominator-opts -fno-if-conversion2 -fno-code-hoisting -fno-tree-pre -fno-shrink-wrap-separate -fno-ssa-phiopt -fno-schedule-insns2 -fno-optimize-sibling-calls
