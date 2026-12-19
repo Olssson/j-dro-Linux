@@ -151,11 +151,27 @@ def fix_net_syscalls(o, log):
     if not os.environ.get('LDJ_NONET'):
         return None
     ni = _sym(o, b'__x64_sys_ni_syscall')
+    if ni is None or o.syms[ni][3] != 0:      # only the dispatcher (syscall_64.o) references it undefined
+        return None
     tg = {}
     for n in NET_SYSCALLS:
         i = _sym(o, b'__x64_sys_' + n.encode())
         if i is not None:
             tg[i] = n
+    keep = os.environ.get('LDJ_SYSKEEP')
+    if keep:
+        # D) LDJ_SYSKEEP=name,...: dispatch every syscall NOT listed to __x64_sys_ni_syscall as well.
+        # The list is the set of syscalls test.sh's init (and its two children) reaches x64_sys_call with
+        # (traced with gdb on x64_sys_call), plus a few on its error/exit paths; see ld_Jf8.sh.
+        keep = set(b'__x64_sys_' + k.strip().encode() for k in keep.split(',') if k.strip())
+        for i, sy in enumerate(o.syms):
+            nm = sy[6]
+            if nm.startswith(b'__x64_sys_') and nm != b'__x64_sys_ni_syscall' and nm not in keep \
+                    and sy[3] == 0:
+                tg[i] = nm.decode()[10:]
+        miss = [k for k in keep if _sym(o, k) is None]
+        if miss:
+            raise SystemExit('datafix_J: LDJ_SYSKEEP names not in syscall_64.o: %r' % miss)
     if ni is None or not tg:
         return None
     out = {}
@@ -170,14 +186,173 @@ def fix_net_syscalls(o, log):
                 cnt += 1
         if ch:
             out[ri] = _pack(rels)
-    log.write('datafix_J: syscall_64: %d socket-syscall references -> __x64_sys_ni_syscall\n' % cnt)
+    log.write('datafix_J: syscall_64: %d references to %d syscalls -> __x64_sys_ni_syscall: %s\n'
+              % (cnt, len(tg), ' '.join(sorted(tg.values()))))
     return out
 
 
-def apply(src, dst, log=sys.stderr):
+def zerotab_members():
+    return [x.split(':', 1)[0] for x in os.environ.get('LDJ_ZEROTAB', '').split(',') if x]
+
+
+def fix_zerotab(o, log, member):
+    """E) LDJ_ZEROTAB=obj.o:section,...: drop every relocation inside the listed data sections, so the
+    function pointers they hold become NULL. Only for ops tables that are never read on the test path
+    (each one documented in the ld_Jf*.sh wrapper); their address alone (e.g. f_op == &table) is kept."""
+    out = {}
+    for x in os.environ.get('LDJ_ZEROTAB', '').split(','):
+        if not x or x.split(':', 1)[0] != member:
+            continue
+        sec = x.split(':', 1)[1].encode()
+        si = [i for i, n in enumerate(o.names) if n == sec]
+        if len(si) != 1:
+            raise SystemExit('datafix_J: %s: no unique section %s' % (member, sec))
+        ri = _rela_of(o, si[0])
+        if ri is None:
+            continue
+        n = o.sh[ri][5] // 24
+        out[ri] = b''
+        log.write('datafix_J: %s %s: %d pointers -> NULL\n' % (member, sec.decode(), n))
+    return out
+
+
+FOPS_SIZE = 272                 # sizeof(struct file_operations), 6.18.67 x86_64
+FOPS_IOCTL = (80, 88)           # offsetof(.unlocked_ioctl), offsetof(.compat_ioctl)
+# LDJ_FOPSOFF overrides the offsets; field offsets (6.18.67): iopoll 56, iterate_shared 64, poll 72,
+# unlocked_ioctl 80, compat_ioctl 88, check_flags 160, splice_write 176, splice_read 184, splice_eof 192,
+# setlease 200, fallocate 208, copy_file_range 224, remap_file_range 232, fadvise 240, uring_cmd 248,
+# uring_cmd_iopoll 256
+_fops_names = None
+
+
+_names = {}
+
+
+def _null_fields(o, log, tag, fn, size, offs_s, default, out=None):
+    """NULL selected function-pointer members of the ops-table instances named in file fn (OBJECT symbols of
+    exactly `size` bytes whose name is declared as that struct type somewhere in the source)."""
+    if not fn:
+        return {} if out is None else out
+    if fn not in _names:
+        _names[fn] = set(l.strip().encode() for l in open(fn) if l.strip())
+    names = _names[fn]
+    prefixes = tuple(n[:-1] for n in names if n.endswith(b'*'))
+    dataonly = tag.endswith('!')
+    if dataonly:
+        # sections referenced from code (e.g. device_create_file(dev, &dev_attr_x)) are left alone
+        coderef = set()
+        for r in o.allrels:
+            ts = o.sh[o.sh[r[4]][7]]
+            if ts[2] & 4:
+                sy = o.syms[r[1]]
+                coderef.add(sy[3])
+    fields = list(map(int, offs_s.split(','))) if offs_s else list(default)
+    out = {} if out is None else out
+    cnt = 0
+    for sy in o.syms:
+        if sy[1] & 0xf != 1 or sy[5] != size or not 0 < sy[3] < 0xff00:
+            continue
+        if sy[6] not in names and not (prefixes and sy[6].startswith(prefixes)):
+            continue
+        if dataonly and (sy[1] >> 4 != 0 or sy[3] in coderef):
+            continue
+        ri = _rela_of(o, sy[3])
+        if ri is None:
+            continue
+        offs = set(sy[4] + k for k in fields)
+        rels = _rels(o, ri) if ri not in out else [list(struct.unpack_from('<QQq', out[ri], k))
+                                                   for k in range(0, len(out[ri]), 24)]
+        keep = [r for r in rels if r[0] not in offs]
+        if len(keep) != len(rels):
+            cnt += len(rels) - len(keep)
+            out[ri] = _pack(keep)
+    if cnt:
+        log.write('datafix_J: %s fields: %d pointers -> NULL\n' % (tag, cnt))
+    return out
+
+
+def fix_fops_ioctl(o, log):
+    """F) LDJ_FOPSNULL=<file of names declared 'struct file_operations NAME' in the source>, LDJ_FOPSOFF=
+    member offsets: NULL those members of the file_operations instances. Used only for members whose every
+    reader in the source is a function absent from the final link (dead syscalls), see ld_Jf8.sh.
+    G) LDJ_IOPSNULL/LDJ_IOPSOFF: the same for struct inode_operations (size 256)."""
+    out = _null_fields(o, log, 'fops', os.environ.get('LDJ_FOPSNULL'), FOPS_SIZE,
+                       os.environ.get('LDJ_FOPSOFF'), FOPS_IOCTL)
+    out = _null_fields(o, log, 'iops', os.environ.get('LDJ_IOPSNULL'), 256, os.environ.get('LDJ_IOPSOFF'), (),
+                       out)
+    # I) LDJ_OPSNULL="tag:namesfile:size:off,off,...;..." the same for other ops structs (tty_operations,
+    # tty_ldisc_ops, ...)
+    for x in os.environ.get('LDJ_OPSNULL', '').split(';'):
+        if x:
+            tag, fn, size, offs = x.split(':')
+            out = _null_fields(o, log, tag, fn, int(size), offs, (), out)
+    return out
+
+
+def redir_members():
+    return [x.split('|')[0] for x in os.environ.get('LDJ_REDIR', '').split(';') if x]
+
+
+def fix_redir(o, log, member):
+    """H) LDJ_REDIR="obj.o|section|sym,sym,...|target;...": in the code section, retarget the direct calls
+    (call/jmp rel32) to the listed symbols (a name, or a section name for calls through a local section
+    symbol) to `target` (added as an undefined global if the object lacks it). Used only for calls inside
+    code that can never run on the test path because its loop/branch condition is provably false (each
+    documented in ld_Jf8.sh): the callee then loses its last reference and falls to --gc-sections."""
+    import icf_J
+    out = {}
+    for x in os.environ.get('LDJ_REDIR', '').split(';'):
+        if not x:
+            continue
+        m, sec, syms, tgt = x.split('|')
+        if m != member:
+            continue
+        si = [i for i, n in enumerate(o.names) if n == sec.encode()]
+        if len(si) != 1:
+            raise SystemExit('datafix_J: %s: no unique section %s' % (member, sec))
+        ri = _rela_of(o, si[0])
+        want = set(y.encode() for y in syms.split(','))
+        ti = _sym(o, tgt.encode())
+        if ti is None:
+            ti = len(o.syms)
+            o.syms.append([0, (1 << 4) | 0, 0, 0, 0, 0, tgt.encode()])
+            o._newsym = getattr(o, '_newsym', []) + [tgt.encode()]
+        rels = _rels(o, ri)
+        cnt = 0
+        found = set()
+        for k, r in enumerate(rels):
+            sy = o.syms[r[1] >> 32]
+            nm = sy[6] if sy[1] & 0xf != 3 else o.names[sy[3]]
+            if nm in want:
+                rr = [r[0], r[1] >> 32, r[1] & 0xffffffff, r[2], ri, k * 24]
+                if not icf_J.is_branch(o, rr):
+                    raise SystemExit('datafix_J: %s: non-call reference to %s' % (member, nm))
+                r[1] = (ti << 32) | (r[1] & 0xffffffff)
+                r[2] = -4
+                cnt += 1
+                found.add(nm)
+        if found != want:
+            raise SystemExit('datafix_J: %s: not found %r' % (member, want - found))
+        out[ri] = _pack(rels)
+        log.write('datafix_J: %s %s: %d calls to %s -> %s\n' % (member, sec, cnt, syms, tgt))
+    if getattr(o, '_newsym', None):
+        st = o.sh[o.symidx]
+        sb = bytearray(o.d[st[4]:st[4] + st[5]])
+        strb = bytearray(o.d[o.sh[o.stridx][4]:o.sh[o.stridx][4] + o.sh[o.stridx][5]])
+        for nmb in o._newsym:
+            no = len(strb)
+            strb += nmb + b'\0'
+            sb += struct.pack('<IBBHQQ', no, 1 << 4, 0, 0, 0, 0)
+        out[o.symidx] = bytes(sb)
+        out[o.stridx] = bytes(strb)
+    return out
+
+
+def apply(src, dst, log=sys.stderr, member=None):
     o = Obj(src)
     new = {}
-    for fx in (fix_early_quirks, fix_microcode, fix_net_syscalls):
+    for fx in (fix_early_quirks, fix_microcode, fix_net_syscalls, fix_fops_ioctl,
+               lambda o, log: fix_zerotab(o, log, member), lambda o, log: fix_redir(o, log, member)):
         r = fx(o, log)
         if r:
             new.update(r)

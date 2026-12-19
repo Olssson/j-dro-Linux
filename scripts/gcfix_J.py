@@ -35,8 +35,10 @@ if os.environ.get('LDJ_DATAFIX'):
     # test-machine data-table trims (datafix_J.py)
     import datafix_J
     for m in members:
-        if m in ('arch/x86/kernel/early-quirks.o', 'arch/x86/kernel/cpu/common.o', 'arch/x86/entry/syscall_64.o'):
-            if datafix_J.apply(src[m], 'datafix_J/' + m):
+        if m in ('arch/x86/kernel/early-quirks.o', 'arch/x86/kernel/cpu/common.o', 'arch/x86/entry/syscall_64.o') \
+                or m in datafix_J.zerotab_members() or m in datafix_J.redir_members() or os.environ.get('LDJ_FOPSNULL') \
+                or os.environ.get('LDJ_IOPSNULL') or os.environ.get('LDJ_OPSNULL'):
+            if datafix_J.apply(src[m], 'datafix_J/' + m, member=m):
                 src[m] = 'datafix_J/' + m
 tab = [m for m in members if prune_J.has_tables(src[m])]
 P = 'prune_J/'
