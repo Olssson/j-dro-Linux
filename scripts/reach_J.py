@@ -105,3 +105,23 @@ print('--- largest live sections:')
 big = sorted((nodes[i][2], nodes[i][0], nodes[i][1]) for i in range(len(nodes)) if L[i] and nodes[i][3] & 2)
 for x in big[-30:]:
     print('%7d %s %s' % x)
+# WHY="sym1,sym2": print one root->section chain for each symbol's defining section
+import os as _os
+for _w in filter(None, _os.environ.get('WHY', '').split(',')):
+    tgt = gsym.get(_w)
+    if tgt is None:
+        cands = [i for i, nd in enumerate(nodes) if nd[1].endswith('.' + _w)]
+        tgt = cands[0] if cands else None
+    if tgt is None:
+        print('WHY', _w, 'not found'); continue
+    par = {r: None for r in roots}
+    st = list(roots)
+    while st and tgt not in par:
+        x = st.pop(0)
+        for y in edges[x]:
+            if y not in par:
+                par[y] = x; st.append(y)
+    ch = []; x = tgt
+    while x is not None and x in par:
+        ch.append('%s:%s' % (nodes[x][0], nodes[x][1])); x = par[x]
+    print('WHY', _w, ' <- '.join(ch) if tgt in par else 'not reachable')

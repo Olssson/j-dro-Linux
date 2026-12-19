@@ -31,6 +31,13 @@ if os.environ.get('LDJ_ICF'):
     lds = next(a for a in args if a.startswith('--script='))[len('--script='):]
     with open('icf_J.txt', 'w') as lf:
         src.update(icf_J.fold(members, 'icf_J', open(lds, 'rb').read(), lf))
+if os.environ.get('LDJ_DATAFIX'):
+    # test-machine data-table trims (datafix_J.py)
+    import datafix_J
+    for m in members:
+        if m in ('arch/x86/kernel/early-quirks.o', 'arch/x86/kernel/cpu/common.o', 'arch/x86/entry/syscall_64.o'):
+            if datafix_J.apply(src[m], 'datafix_J/' + m):
+                src[m] = 'datafix_J/' + m
 tab = [m for m in members if prune_J.has_tables(src[m])]
 P = 'prune_J/'
 for m in tab:
@@ -73,7 +80,7 @@ while True:
         mm = rx.search(line)
         if mm:
             f, sn = (mm.group(2), mm.group(1)) if LD[0] == 'ld' else (mm.group(1), mm.group(2))
-            for pre in (P, 'icf_J/'):
+            for pre in (P, 'icf_J/', 'datafix_J/'):
                 if f.startswith(pre):
                     f = f[len(pre):]
             d = dead.setdefault(f, {})
