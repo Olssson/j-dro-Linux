@@ -17,11 +17,30 @@ import struct, sys
 TABLES = {b'__ex_table': 12, b'.altinstructions': 14, b'.static_call_sites': 8}
 
 
+import os
+# LDJ_PCIDEV="vvvv:dddd,..." (hex): the complete list of PCI functions of the target machine. Then the
+# .pci_fixup_{early,header,final,enable} tables keep only entries whose vendor and device match one of
+# them (or are PCI_ANY_ID; the class is not checked = treated as matching), and the
+# .pci_fixup_{resume,resume_early,suspend,suspend_late} tables (PM transitions only) are emptied.
+PCIDEV = [tuple(int(x, 16) for x in d.split(':')) for d in os.environ.get('LDJ_PCIDEV', '').split(',') if d]
+PCI_RUN = (b'.pci_fixup_early', b'.pci_fixup_header', b'.pci_fixup_final', b'.pci_fixup_enable')
+PCI_PM = (b'.pci_fixup_resume', b'.pci_fixup_resume_early', b'.pci_fixup_suspend', b'.pci_fixup_suspend_late')
+
+
+def pci_keep(name, ent):
+    if name in PCI_PM:
+        return False
+    v, d = struct.unpack_from('<HH', ent, 0)
+    return any((v == 0xffff or v == dv) and (d == 0xffff or d == dd) for dv, dd in PCIDEV)
+
+
 def tsize(name):
     """entry size of a prunable table section, or None. runtime_ptr_*/runtime_shift_* are the
     x86 runtime-const fixup tables (s32 offsets to patch sites, see asm/runtime-const.h)."""
     if name in TABLES:
         return TABLES[name]
+    if PCIDEV and (name in PCI_RUN or name in PCI_PM):
+        return 16
     if name.startswith(b'runtime_ptr_') or name.startswith(b'runtime_shift_'):
         return 4
     return None
@@ -84,7 +103,9 @@ def prune(src, dst, dead):
             rs = byent.get(e, [])
             site = [r for r in rs if r[0] == e * es]
             keep = True
-            if site:
+            if tn in PCI_RUN or tn in PCI_PM:
+                keep = pci_keep(tn, data[e * es:(e + 1) * es])
+            elif site:
                 sidx = symsec[site[0][1] >> 32]
                 if 0 < sidx < len(sh) and sec_dead(sidx):
                     keep = False

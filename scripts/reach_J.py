@@ -14,7 +14,9 @@ ar = sys.argv[1] if len(sys.argv) > 1 else 'prune_J.a'
 members = subprocess.run(['ar', 't', ar], capture_output=True, text=True).stdout.split()
 members += ['.vmlinux.export.o', 'init/version-timestamp.o']
 lds = open('vmlinux.gc_I.lds').read()
-excl = set(re.findall(r'\*(\S+\.o)', ' '.join(re.findall(r'EXCLUDE_FILE\(([^)]*)\)', lds))))
+excl = {}
+for fl, sec in re.findall(r'EXCLUDE_FILE\(([^)]*)\) (\S+?)\)', lds):
+    excl[sec] = set(re.findall(r'\*(\S+\.o)', fl))
 lds = re.sub(r'EXCLUDE_FILE\([^)]*\) ', '', lds)
 keep_pats = set()
 for m in re.finditer(r'KEEP\(\*\(([^)]*)\)', lds):
@@ -59,7 +61,7 @@ for src, nm in undef:
         edges[src].append(gsym[nm])
 roots = []
 for i, (o, n, sz, fl) in enumerate(nodes):
-    if n.startswith('.initcall') and re.sub(r'^(prune_J|icf_J)/', '', o) in excl:
+    if re.sub(r'^(prune_J|icf_J)/', '', o) in excl.get(n, ()):
         continue
     if fl & 2 and any(fnmatch.fnmatchcase(n, p) for p in keep_pats):
         roots.append(i)
