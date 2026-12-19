@@ -93,7 +93,7 @@ for r in tabs:
     res.append((total - sz(live(roots, r)), nodes[r][0], nodes[r][1]))
 res.sort(reverse=True)
 print('--- bytes reachable only through one table section (object, table):')
-for x in res[:40]:
+for x in res[:int(__import__("os").environ.get("NRES","40"))]:
     print('%7d %s %s' % x)
 print('--- largest live sections:')
 big = sorted((nodes[i][2], nodes[i][0], nodes[i][1]) for i in range(len(nodes)) if L[i] and nodes[i][3] & 2)
