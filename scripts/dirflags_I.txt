@@ -1,0 +1,13 @@
+kernel -fcode-hoisting -ftree-loop-optimize -fgcse-lm --param=jump-table-max-growth-ratio-for-size=300 -fno-ipa-icf -fno-tree-sra -fno-tree-phiprop
+ALL -fmerge-all-constants -ffunction-sections -fdata-sections
+arch/x86/mm -ftree-dce -mstringop-strategy=rep_byte
+fs -fno-ipa-pure-const
+mm -fno-inline-functions-called-once -fsched-pressure
+arch/x86/kernel/cpu -fno-jump-tables -fssa-phiopt -fno-inline-functions-called-once
+net/core -fsched-pressure
+lib -fno-tree-sra -fsched-pressure -fno-tree-ch
+drivers/base -fno-ree
+arch/x86/kernel -fif-conversion2 -fcode-hoisting -mstringop-strategy=rep_byte -ftree-loop-im -ftree-loop-optimize -fmove-loop-invariants -ftree-dce -fcprop-registers -fno-jump-tables -fno-tree-switch-conversion -fno-inline-functions-called-once -fno-store-merging
+fs/proc -fno-ipa-ra -fno-ipa-pta
+drivers/pci -fif-conversion2 -ftree-loop-optimize -fdefer-pop -fno-tree-forwprop -fno-ipa-pta
+net/ipv4 --param=jump-table-max-growth-ratio-for-size=300 -fno-ipa-pure-const -fno-ipa-ra -fno-ipa-bit-cp
