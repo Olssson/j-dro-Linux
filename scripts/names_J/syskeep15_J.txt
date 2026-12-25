@@ -1,0 +1,1 @@
+read,write,close,newfstat,mprotect,brk,clone,wait4,mkdir,unlink,prctl,arch_prctl,sync,mount,reboot,set_tid_address,clock_gettime,exit_group,openat,mknodat,readlinkat,set_robust_list,prlimit64,getrandom,rseq,landlock_create_ruleset,landlock_add_rule,landlock_restrict_self,exit,pause

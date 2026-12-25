@@ -1,13 +1,13 @@
-# Wariant „pod test”: 541 696 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
+# Wariant „pod test”: 537 600 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
 
 ```
-wyzwanie-jadro | test=ZALICZONY | rozmiar=541696 B | wersja=6.18.67 | sha256=a18fe4a735c05f70131635a6d89fd1b1b8f52e305852537d3ff6ffb4c870ef5b
+wyzwanie-jadro | test=ZALICZONY | rozmiar=537600 B | wersja=6.18.67 | sha256=96bc21f89dd5f78c8a79818aecad7a1791470c39ccab200355b0d38b7dd4e587
 ```
 
-Build: `LDW=ld_Jf14.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf14.sh`.
+Build: `LDW=ld_Jf15.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf15.sh`.
 
 Zawiera wszystko z `final_bez_sieci/`, a do tego:
-- zostają tylko 34 wywołania systemowe: te, które /init z testu faktycznie wykonuje (śledzone gdb na x64_sys_call),
+- zostaje tylko 30 wywołań systemowych (w rundzie 15 usunięte rt_sigaction/rt_sigprocmask/rt_sigreturn/restart_syscall): te, które /init z testu faktycznie wykonuje (śledzone gdb na x64_sys_call),
   oraz te z jego ścieżek błędów i zakończenia. Pozostałe 332 zwracają -ENOSYS;
 - wyzerowane wskaźniki w tablicach operacji (file/inode/tty/sysfs ops), których czytelnicy zniknęli razem z wywołaniami;
 - kilka kolejnych initcalli (pipefs, writeback);
@@ -21,7 +21,7 @@ Zawiera wszystko z `final_bez_sieci/`, a do tego:
 
 - na podstawie pokrycia kodu (śledzenie każdej wykonanej instrukcji w QEMU podczas testu) usunięte ścieżki, które się nie wykonują i nie mogą wykonać: opcje prctl/mount nieużywane przez /init, alokacja bloków ext4, mostki PCI, sysfs, nieczytane pliki /proc, zarządzanie energią (CONFIG_PM wyłączone) i inne.
 
-Poprzednie wersje (734 208, 726 016, 717 824, 631 808, 603 136, 562 176 B) są w historii gita. Runda 14: kolejne nieuruchamiane ścieżki według pokrycia (BPF LD ABS, echo i odbiór tty, ptrace, writeback, O_DIRECT, sysfs PCI i inne).
+Poprzednie wersje (734 208, 726 016, 717 824, 631 808, 603 136, 562 176 B) są w historii gita. Runda 14: kolejne nieuruchamiane ścieżki według pokrycia (BPF LD ABS, echo i odbiór tty, ptrace, writeback, O_DIRECT, sysfs PCI i inne). Runda 15: brak obsługi sygnałów użytkownika i klasy czasu rzeczywistego (żadne zadanie nie może do niej trafić).
 
 Sprawdzone też w buildzie z printk (`debug_printk_boot*.txt`): brak WARN/BUG/oops.
 

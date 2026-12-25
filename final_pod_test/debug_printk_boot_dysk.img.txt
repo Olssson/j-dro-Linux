@@ -15,7 +15,7 @@ printk: debug: ignoring loglevel setting.
 NX (Execute Disable) protection: active
 APIC: Static calls initialized
 tsc: Fast TSC calibration using PIT
-tsc: Detected 2099.977 MHz processor
+tsc: Detected 2100.008 MHz processor
 e820: update [mem 0x00000000-0x00000fff] usable ==> reserved
 e820: remove [mem 0x000a0000-0x000fffff] usable
 last_pfn = 0xffdd max_arch_pfn = 0x400000000
@@ -68,8 +68,8 @@ clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911
 printk: legacy console [ttyS0] enabled
 APIC: Switch to symmetric I/O mode setup
 ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
-clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x1e451abd656, max_idle_ns: 440795222232 ns
-Calibrating delay loop (skipped), value calculated using timer frequency.. 4199.95 BogoMIPS (lpj=20999770)
+clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x1e45380b760, max_idle_ns: 440795224466 ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 4200.01 BogoMIPS (lpj=21000080)
 Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
 Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
 CPU: AuthenticAMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
@@ -85,7 +85,7 @@ landlock: Up and running.
 Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 signal: max sigframe size: 1040
-Memory: 246640K/261612K available (3734K kernel code, 718K rwdata, 376K rodata, 480K init, 808K bss, 14236K reserved, 0K cma-reserved)
+Memory: 246640K/261612K available (3730K kernel code, 718K rwdata, 376K rodata, 480K init, 808K bss, 14236K reserved, 0K cma-reserved)
 PCI: Using configuration type 1 for base access
 PCI: Probing PCI hardware
 PCI: root bus 00: using default resources
@@ -124,17 +124,17 @@ clocksource: Switched to clocksource tsc-early
 pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
 pci_bus 0000:00: resource 5 [mem 0x00000000-0xffffffffff]
 Unpacking initramfs...
+Freeing initrd memory: 824K
 workingset: timestamp_bits=62 max_order=16 bucket_order=0
 virtio-pci 0000:00:04.0: PCI->APIC IRQ transform: INT A -> IRQ 11
-Freeing initrd memory: 824K
 Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
 serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
 virtio_blk virtio0: 1/0/0 default/read/poll queues
 virtio_blk virtio0: [vda] 16384 512-byte logical blocks (8.39 MB/8.00 MiB)
-sched_clock: Marking stable (490967696, 217777)->(500659506, -9474033)
+sched_clock: Marking stable (462227544, 9772066)->(486393238, -14393628)
 Freeing unused kernel image (initmem) memory: 480K
 Write protecting the kernel read-only data: 6144k
-Freeing unused kernel image (text/rodata gap) memory: 360K
+Freeing unused kernel image (text/rodata gap) memory: 364K
 Freeing unused kernel image (rodata/data gap) memory: 1672K
 Run /init as init process
   with arguments:

@@ -1,0 +1,5 @@
+#include "/tmp/claude-0/s/581983649477/scratchpad/fresh/linux-6.18.67/kernel/sched/sched.h"
+#define O(t,f) asm volatile(".ascii \"OFF " #t "." #f " %c0 \"" :: "i"(offsetof(struct t, f)));
+#define S(t) asm volatile(".ascii \"SIZE " #t " %c0 \"" :: "i"(sizeof(struct t)));
+void offs25_J(void);
+void offs25_J(void) { S(sched_class) O(sched_class,enqueue_task) O(sched_class,dequeue_task) O(sched_class,yield_task) O(sched_class,yield_to_task) O(sched_class,wakeup_preempt) O(sched_class,balance) O(sched_class,pick_task) O(sched_class,put_prev_task) O(sched_class,set_next_task) O(sched_class,select_task_rq) O(sched_class,task_woken) O(sched_class,set_cpus_allowed) O(sched_class,rq_online) O(sched_class,rq_offline) O(sched_class,find_lock_rq) O(sched_class,task_tick) O(sched_class,task_fork) O(sched_class,task_dead) O(sched_class,switching_from) O(sched_class,switched_from) O(sched_class,switching_to) O(sched_class,switched_to) O(sched_class,prio_changed) O(sched_class,get_rr_interval) O(sched_class,update_curr) }
