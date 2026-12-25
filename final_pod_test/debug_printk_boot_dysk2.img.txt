@@ -15,7 +15,7 @@ printk: debug: ignoring loglevel setting.
 NX (Execute Disable) protection: active
 APIC: Static calls initialized
 tsc: Fast TSC calibration using PIT
-tsc: Detected 2100.004 MHz processor
+tsc: Detected 2100.009 MHz processor
 e820: update [mem 0x00000000-0x00000fff] usable ==> reserved
 e820: remove [mem 0x000a0000-0x000fffff] usable
 last_pfn = 0xffdd max_arch_pfn = 0x400000000
@@ -68,8 +68,8 @@ clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911
 printk: legacy console [ttyS0] enabled
 APIC: Switch to symmetric I/O mode setup
 ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
-clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x1e4534772a9, max_idle_ns: 440795297071 ns
-Calibrating delay loop (skipped), value calculated using timer frequency.. 4200.00 BogoMIPS (lpj=21000040)
+clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x1e453929cdc, max_idle_ns: 440795287018 ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 4200.01 BogoMIPS (lpj=21000090)
 Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
 Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
 CPU: AuthenticAMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
@@ -85,7 +85,7 @@ landlock: Up and running.
 Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 signal: max sigframe size: 1040
-Memory: 246636K/261612K available (3865K kernel code, 715K rwdata, 408K rodata, 484K init, 804K bss, 14236K reserved, 0K cma-reserved)
+Memory: 246636K/261612K available (3854K kernel code, 715K rwdata, 404K rodata, 484K init, 804K bss, 14236K reserved, 0K cma-reserved)
 PCI: Using configuration type 1 for base access
 PCI: Probing PCI hardware
 PCI: root bus 00: using default resources
@@ -131,11 +131,11 @@ Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
 serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
 virtio_blk virtio0: 1/0/0 default/read/poll queues
 virtio_blk virtio0: [vda] 16384 512-byte logical blocks (8.39 MB/8.00 MiB)
-sched_clock: Marking stable (476094887, 12847067)->(505156705, -16214751)
+sched_clock: Marking stable (463191070, 9258230)->(484840942, -12391642)
 Freeing unused kernel image (initmem) memory: 484K
 Write protecting the kernel read-only data: 6144k
-Freeing unused kernel image (text/rodata gap) memory: 228K
-Freeing unused kernel image (rodata/data gap) memory: 1640K
+Freeing unused kernel image (text/rodata gap) memory: 240K
+Freeing unused kernel image (rodata/data gap) memory: 1644K
 Run /init as init process
   with arguments:
     /init

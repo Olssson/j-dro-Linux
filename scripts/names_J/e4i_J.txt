@@ -1,0 +1,6 @@
+ext4_dir_inode_operations
+ext4_file_inode_operations
+ext4_special_inode_operations
+ext4_symlink_inode_operations
+ext4_fast_symlink_inode_operations
+ext4_encrypted_symlink_inode_operations
