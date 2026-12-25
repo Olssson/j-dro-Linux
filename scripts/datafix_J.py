@@ -240,10 +240,11 @@ def _null_fields(o, log, tag, fn, size, offs_s, default, out=None):
     dataonly = tag.endswith('!')
     if dataonly:
         # sections referenced from code (e.g. device_create_file(dev, &dev_attr_x)) are left alone
+        # (references from attribute-group is_visible callbacks are address comparisons only: allowed)
         coderef = set()
         for r in o.allrels:
             ts = o.sh[o.sh[r[4]][7]]
-            if ts[2] & 4:
+            if ts[2] & 4 and not o.names[o.sh[r[4]][7]].endswith(b'visible'):
                 sy = o.syms[r[1]]
                 coderef.add(sy[3])
     fields = list(map(int, offs_s.split(','))) if offs_s else list(default)
@@ -312,6 +313,8 @@ def fix_redir(o, log, member):
             raise SystemExit('datafix_J: %s: no unique section %s' % (member, sec))
         ri = _rela_of(o, si[0])
         want = set(y.encode() for y in syms.split(','))
+        anyref = tgt.endswith('*')       # 'target*': any relocation type, addend kept (address constants)
+        tgt = tgt.rstrip('*')
         ti = _sym(o, tgt.encode())
         if ti is None:
             ti = len(o.syms)
@@ -325,6 +328,13 @@ def fix_redir(o, log, member):
             nm = sy[6] if sy[1] & 0xf != 3 else o.names[sy[3]]
             if nm in want:
                 rr = [r[0], r[1] >> 32, r[1] & 0xffffffff, r[2], ri, k * 24]
+                if anyref:
+                    if sy[1] & 0xf == 3:
+                        raise SystemExit('datafix_J: %s: section-relative address of %s' % (member, nm))
+                    r[1] = (ti << 32) | (r[1] & 0xffffffff)
+                    cnt += 1
+                    found.add(nm)
+                    continue
                 if not icf_J.is_branch(o, rr):
                     raise SystemExit('datafix_J: %s: non-call reference to %s' % (member, nm))
                 r[1] = (ti << 32) | (r[1] & 0xffffffff)
