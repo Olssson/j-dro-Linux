@@ -1,0 +1,4 @@
+i8259_syscore_ops
+ioapic_syscore_ops
+timekeeping_syscore_ops
+umwait_syscore_ops

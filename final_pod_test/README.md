@@ -1,10 +1,10 @@
-# Wariant „pod test”: 603 136 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
+# Wariant „pod test”: 562 176 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
 
 ```
-wyzwanie-jadro | test=ZALICZONY | rozmiar=603136 B | wersja=6.18.67 | sha256=b95e2cda7d5940508526abc3d75ee09f09542ebb54de4765f7119f9b561268ba
+wyzwanie-jadro | test=ZALICZONY | rozmiar=562176 B | wersja=6.18.67 | sha256=492653ed2dcfa64752ae1208ed34f848dc26c4348938362b0930e967b9435ea4
 ```
 
-Build: `LDW=ld_Jf12.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf12.sh`.
+Build: `LDW=ld_Jf13.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf13.sh`.
 
 Zawiera wszystko z `final_bez_sieci/`, a do tego:
 - zostają tylko 34 wywołania systemowe: te, które /init z testu faktycznie wykonuje (śledzone gdb na x64_sys_call),
@@ -19,7 +19,9 @@ Zawiera wszystko z `final_bez_sieci/`, a do tego:
 
 - usunięte zatwierdzanie transakcji dziennika jbd2 (na montowaniu tylko do odczytu żadna transakcja nie powstaje), ścieżka usuwania i-węzłów ext4, /proc/fs/ext4 i jbd2, /proc/bus/pci, 37 pustych haków LSM (nieobsługiwanych ani przez Landlock, ani przez commoncap), wywołania tylko drukujące.
 
-Poprzednie wersje (734 208, 726 016, 717 824, 631 808 B) są w historii gita.
+- na podstawie pokrycia kodu (śledzenie każdej wykonanej instrukcji w QEMU podczas testu) usunięte ścieżki, które się nie wykonują i nie mogą wykonać: opcje prctl/mount nieużywane przez /init, alokacja bloków ext4, mostki PCI, sysfs, nieczytane pliki /proc, zarządzanie energią (CONFIG_PM wyłączone) i inne.
+
+Poprzednie wersje (734 208, 726 016, 717 824, 631 808, 603 136 B) są w historii gita.
 
 Sprawdzone też w buildzie z printk (`debug_printk_boot*.txt`): brak WARN/BUG/oops.
 

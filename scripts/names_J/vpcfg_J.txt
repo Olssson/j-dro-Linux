@@ -1,0 +1,2 @@
+virtio_pci_config_ops
+virtio_pci_config_nodev_ops
