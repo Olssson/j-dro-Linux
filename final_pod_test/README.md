@@ -1,10 +1,10 @@
-# Wariant „pod test”: 562 176 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
+# Wariant „pod test”: 541 696 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
 
 ```
-wyzwanie-jadro | test=ZALICZONY | rozmiar=562176 B | wersja=6.18.67 | sha256=492653ed2dcfa64752ae1208ed34f848dc26c4348938362b0930e967b9435ea4
+wyzwanie-jadro | test=ZALICZONY | rozmiar=541696 B | wersja=6.18.67 | sha256=a18fe4a735c05f70131635a6d89fd1b1b8f52e305852537d3ff6ffb4c870ef5b
 ```
 
-Build: `LDW=ld_Jf13.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf13.sh`.
+Build: `LDW=ld_Jf14.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf14.sh`.
 
 Zawiera wszystko z `final_bez_sieci/`, a do tego:
 - zostają tylko 34 wywołania systemowe: te, które /init z testu faktycznie wykonuje (śledzone gdb na x64_sys_call),
@@ -21,7 +21,7 @@ Zawiera wszystko z `final_bez_sieci/`, a do tego:
 
 - na podstawie pokrycia kodu (śledzenie każdej wykonanej instrukcji w QEMU podczas testu) usunięte ścieżki, które się nie wykonują i nie mogą wykonać: opcje prctl/mount nieużywane przez /init, alokacja bloków ext4, mostki PCI, sysfs, nieczytane pliki /proc, zarządzanie energią (CONFIG_PM wyłączone) i inne.
 
-Poprzednie wersje (734 208, 726 016, 717 824, 631 808, 603 136 B) są w historii gita.
+Poprzednie wersje (734 208, 726 016, 717 824, 631 808, 603 136, 562 176 B) są w historii gita. Runda 14: kolejne nieuruchamiane ścieżki według pokrycia (BPF LD ABS, echo i odbiór tty, ptrace, writeback, O_DIRECT, sysfs PCI i inne).
 
 Sprawdzone też w buildzie z printk (`debug_printk_boot*.txt`): brak WARN/BUG/oops.
 
