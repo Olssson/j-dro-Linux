@@ -1,0 +1,4 @@
+ext4_xattr_hurd_handler
+ext4_xattr_security_handler
+ext4_xattr_trusted_handler
+ext4_xattr_user_handler

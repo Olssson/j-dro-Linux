@@ -320,7 +320,9 @@ def fix_redir(o, log, member):
             ti = len(o.syms)
             o.syms.append([0, (1 << 4) | 0, 0, 0, 0, 0, tgt.encode()])
             o._newsym = getattr(o, '_newsym', []) + [tgt.encode()]
-        rels = _rels(o, ri)
+        # several entries may name the same section: continue from the relocations already rewritten
+        rels = [list(struct.unpack_from('<QQq', out[ri], k)) for k in range(0, len(out[ri]), 24)] \
+            if ri in out else _rels(o, ri)
         cnt = 0
         found = set()
         for k, r in enumerate(rels):
@@ -329,7 +331,9 @@ def fix_redir(o, log, member):
             if nm in want:
                 rr = [r[0], r[1] >> 32, r[1] & 0xffffffff, r[2], ri, k * 24]
                 if anyref:
-                    if sy[1] & 0xf == 3:
+                    # a section symbol is accepted only with addend 0: with -ffunction-sections the
+                    # section start is the function itself, so `section+0` == `function+0`
+                    if sy[1] & 0xf == 3 and r[2] != 0:
                         raise SystemExit('datafix_J: %s: section-relative address of %s' % (member, nm))
                     r[1] = (ti << 32) | (r[1] & 0xffffffff)
                     cnt += 1

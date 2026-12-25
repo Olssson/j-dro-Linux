@@ -1,10 +1,10 @@
-# Wariant „pod test”: 717 824 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
+# Wariant „pod test”: 631 808 B (test ZALICZONY 3/3 + dysk z innym tokenem, KROK 1–7 OK)
 
 ```
-wyzwanie-jadro | test=ZALICZONY | rozmiar=717824 B | wersja=6.18.67 | sha256=607207fe45f2a0a580421f5460880577a8d48875d09c0f8f0373173fdabbe549
+wyzwanie-jadro | test=ZALICZONY | rozmiar=631808 B | wersja=6.18.67 | sha256=ecc35666012c9ce4ea30141315fe70edd4c915ee3b7d680c625b9c8ec61ac524
 ```
 
-Build: `LDW=ld_Jf10.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf10.sh`.
+Build: `LDW=ld_Jf11.sh` (reszta jak w `final_agresywny/README.md`). Opis wszystkich kroków jest w nagłówku `scripts/ld_Jf11.sh`.
 
 Zawiera wszystko z `final_bez_sieci/`, a do tego:
 - zostają tylko 34 wywołania systemowe: te, które /init z testu faktycznie wykonuje (śledzone gdb na x64_sys_call),
@@ -15,7 +15,9 @@ Zawiera wszystko z `final_bez_sieci/`, a do tego:
 
 - wyzerowane wskaźniki operacji zapisu ext4 (dysk jest montowany tylko do odczytu, więc każde takie wywołanie i tak kończy się błędem EROFS) oraz export_operations.
 
-Poprzednie wersje (734 208 B i 726 016 B) są w historii gita.
+- przekierowane na puste funkcje wywołania podsystemów, które na ścieżce testu nie mają nic do zrobienia: perf (żaden licznik nie istnieje), sieć (żadne urządzenie sieciowe nie istnieje), /proc/<pid>, fast-commit i callbacki dziennika ext4, równoważenie obciążenia schedulera (1 CPU).
+
+Poprzednie wersje (734 208, 726 016, 717 824 B) są w historii gita.
 
 Sprawdzone też w buildzie z printk (`debug_printk_boot*.txt`): brak WARN/BUG/oops.
 
